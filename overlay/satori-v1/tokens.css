@@ -1,0 +1,97 @@
+/* ============================================================
+   RIG surface system — satori-v1
+   One system, applied twice: rig-marketplace + rig-agent-directory.
+   This file is the source of truth; the identical copy ships in
+   redesign-candidates/satori-v1/tokens.css of BOTH repos, and the
+   rules are inlined in each index.html (pages stay self-contained).
+
+   Habitat first: every value below was chosen against how these
+   surfaces are actually seen — a terminal-adjacent reader scanning
+   counts on a phone at 390px, and a wall of monospace numbers under
+   a CI badge at 1440px. Not a marketing hero.
+   ============================================================ */
+
+:root {
+  /* ---- ink + paper (from the repo badge palette + the black mark) ---- */
+  --paper: #FAF7F0;          /* warm paper, not bootstrap white */
+  --paper-2: #F2EDE2;        /* recessed panel */
+  --rule: #D9D2C2;           /* hairline */
+  --ink: #0A0806;            /* the catalogue black (agent-directory badge) */
+  --ink-soft: #4A443B;
+  --ink-faint: #7A7367;
+  --gold: #C8A96E;           /* adapted / secondary accent (MIT badge) */
+  --ledger-green: #3F6E4B;   /* verified / counted (catalog badge) */
+  --warn-red: #A23B2A;       /* tamper / refused verdicts */
+
+  /* ---- type: two faces everyone already owns ------------------------ */
+  /* display = system serif, uppercase where it is a wordmark; data =
+     ui-monospace, because this furniture IS data. No webfonts: the
+     pages must render identically offline, in CI, in a README embed. */
+  --f-display: ui-serif, "New York", Georgia, "Times New Roman", serif;
+  --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --f-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ---- type ramp, named by job, not by size trivia ------------------ */
+  --t-wordmark: clamp(22px, 4.4vw, 40px);  /* the mark, letterspaced serif caps */
+  --t-section: 13px;                        /* section label, mono, tracked */
+  --t-row-title: 15px;                      /* list entry name */
+  --t-body: 14px;
+  --t-meta: 12px;
+  --t-favicon: 10px;                        /* floor: labels at 16px tiles */
+  --track-wordmark: 0.14em;
+  --track-label: 0.08em;
+
+  /* ---- spacing: 4px base grid --------------------------------------- */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px;  --s-8: 64px;
+  --measure: 62rem;      /* reading width for prose panels */
+  --row-pad-y: 14px;     /* touch target ≥44px with two text lines */
+
+  /* ---- structure: hairlines, no shadows ----------------------------- */
+  /* The list IS the product. Cards-with-radius-and-shadow would be the
+     generic template answer; a ledger rule set survives a print of the
+     page and a dark CI log paste equally. Elevation is reserved for
+     exactly one state: an open row. */
+  --hair: 1px solid var(--rule);
+  --hair-strong: 2px solid var(--ink);
+  --radius: 0px;
+  --shadow-open: 0 1px 0 var(--ink);
+
+  /* ---- motion: feedback only, no theatre ---------------------------- */
+  --dur: 140ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* dark habitat — the surface appears in terminals and CI logs; the
+   palette must be decided for BOTH, tested here, not bolted on later */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12100D;
+    --paper-2: #1A1712;
+    --rule: #35302A;
+    --ink: #F2EDE2;
+    --ink-soft: #BDB5A6;
+    --ink-faint: #8A8275;
+    --gold: #C8A96E;
+    --ledger-green: #85B58F;
+    --warn-red: #D9705C;
+  }
+}
+
+/* density habitat — at 390px the ledger rows restack; the numbers,
+   not the chrome, keep the widest column */
+@media (max-width: 640px) {
+  :root { --row-pad-y: 12px; --s-7: 32px; --s-8: 40px; }
+}
+
+/* ------------------------------------------------------------
+   Origin marks (agent-directory) and verdict marks (marketplace)
+   are ONE family: filled square = counted/original, hollow gold
+   square = adapted/derived, red bar = refused/tampered. They read
+   at 16px (favicon tile, avatar chip) and at poster size (the same
+   shapes scale). That survivability is the point of fixing them
+   as tokens instead of drawings.
+   ------------------------------------------------------------ */
+
+/* parent integration 2026-11-27 */
+@media (max-width:640px){ .note{display:inline-block;max-width:calc(100vw - 40px);white-space:normal;overflow-wrap:anywhere} }
