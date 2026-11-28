@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIG Agent Directory — provenance first</title>
+<style>
+/* tokens.css inlined verbatim — identical to rig-marketplace/redesign-candidates/satori-v1/tokens.css */
+:root{
+  --paper:#FAF7F0;--paper-2:#F2EDE2;--rule:#D9D2C2;--ink:#0A0806;--ink-soft:#4A443B;--ink-faint:#7A7367;
+  --gold:#C8A96E;--ledger-green:#3F6E4B;--warn-red:#A23B2A;
+  --f-display:ui-serif,"New York",Georgia,"Times New Roman",serif;
+  --f-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --t-wordmark:clamp(22px,4.4vw,40px);--t-section:13px;--t-row-title:15px;--t-body:14px;--t-meta:12px;--t-favicon:10px;
+  --track-wordmark:.14em;--track-label:.08em;
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;
+  --measure:62rem;--row-pad-y:14px;
+  --hair:1px solid var(--rule);--hair-strong:2px solid var(--ink);--radius:0px;--shadow-open:0 1px 0 var(--ink);
+  --dur:140ms;--ease:cubic-bezier(.2,.7,.3,1);
+}
+@media (prefers-color-scheme:dark){:root{--paper:#12100D;--paper-2:#1A1712;--rule:#35302A;--ink:#F2EDE2;--ink-soft:#BDB5A6;--ink-faint:#8A8275;--gold:#C8A96E;--ledger-green:#85B58F;--warn-red:#D9705C}}
+@media (max-width:640px){:root{--row-pad-y:12px;--s-7:32px;--s-8:40px}}
+
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:var(--t-body)/1.55 var(--f-body)}
+.wrap{max-width:960px;margin:0 auto;padding:0 var(--s-5)}
+
+/* origin marks — one family, must survive at 16px */
+.mk{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:baseline}
+.mk.orig{background:var(--ledger-green)}
+.mk.adapt{border:1.5px solid var(--gold);}
+.mark-tile{display:inline-grid;place-items:center;width:16px;height:16px;background:var(--paper-2);border:var(--hair)}
+
+header{border-bottom:var(--hair-strong);padding:var(--s-5) 0 var(--s-4)}
+.mark{font:600 var(--t-wordmark)/1.05 var(--f-display);letter-spacing:var(--track-wordmark);text-transform:uppercase}
+.habitat{margin-top:var(--s-2);color:var(--ink-soft);max-width:48rem}
+.countline{margin-top:var(--s-3);font:var(--t-meta)/1.6 var(--f-mono);letter-spacing:var(--track-label);color:var(--ink-faint)}
+.countline b{font-weight:600}
+.bor{color:var(--ledger-green)}.ba{color:var(--gold)}
+.srcnote{margin-top:var(--s-1);font:var(--t-favicon) var(--f-mono);letter-spacing:var(--track-label);color:var(--ink-faint)}
+
+/* proportion bar — the split is the headline fact */
+.split{margin-top:var(--s-5);display:flex;height:26px;border:var(--hair-strong)}
+.split .seg-o{flex:225;background:var(--ledger-green)}
+.split .seg-a{flex:232;background:repeating-linear-gradient(135deg,var(--gold) 0 6px,var(--paper) 6px 12px)}
+.splabels{display:flex;justify-content:space-between;font:var(--t-meta) var(--f-mono);color:var(--ink-soft);margin-top:var(--s-2)}
+
+/* scale proof — the furniture survives small and large */
+.scale{padding:var(--s-4) 0;border-bottom:var(--hair-strong);display:flex;gap:var(--s-6);align-items:flex-end;flex-wrap:wrap}
+.scale .cell{text-align:left}
+.scale .lab{font:var(--t-favicon) var(--f-mono);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:var(--s-1)}
+.bigmark{font:600 40px/1 var(--f-display);letter-spacing:var(--track-wordmark);text-transform:uppercase}
+.row16{font-size:16px;font-family:var(--f-mono)}
+.fav16{transform:translateY(3px)}
+
+.filter{padding:var(--s-4) 0;border-bottom:var(--hair);display:flex;gap:var(--s-3);align-items:center}
+.filter input{flex:1;background:var(--paper-2);border:var(--hair);color:var(--ink);font:var(--t-body) var(--f-mono);padding:var(--s-2) var(--s-3)}
+.filter input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.filter .note{font:var(--t-meta) var(--f-mono);color:var(--ink-faint);white-space:normal;overflow-wrap:anywhere;max-width:min(100%,320px)}
+
+h2.sec{font:600 var(--t-section) var(--f-mono);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-faint);padding:var(--s-6) 0 var(--s-2)}
+.sec .live{color:var(--ink)}
+.ledger{border-bottom:var(--hair-strong)}
+.grp{border-bottom:var(--hair)}
+.grp:last-child{border-bottom:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--s-4);align-items:baseline;
+  padding:var(--row-pad-y) 0;cursor:pointer;background:none;border:0;width:100%;text-align:left;color:inherit;font:inherit}
+.row:hover{background:var(--paper-2)}
+.row .nm{font:600 var(--t-row-title) var(--f-mono)}
+.n{font:600 17px var(--f-mono)}
+.grp[data-src="original"] .n{color:var(--ledger-green)}
+.grp[data-src="adapted"] .n{color:var(--gold)}
+.bar{width:120px;height:8px;background:var(--paper-2);border:var(--hair)}
+.bar i{display:block;height:100%}
+.grp[data-src="original"] .bar i{background:var(--ledger-green)}
+.grp[data-src="adapted"] .bar i{background:repeating-linear-gradient(135deg,var(--gold) 0 4px,var(--paper) 4px 8px)}
+.detail{display:none;padding-bottom:var(--s-5)}
+.grp[data-open] .detail{display:block}
+.panel{background:var(--paper-2);border:var(--hair);border-left:3px solid var(--ink);padding:var(--s-4);margin-top:var(--s-2)}
+.panel h4{font:600 var(--t-section) var(--f-mono);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-faint);margin-bottom:var(--s-3)}
+.entries li{list-style:none;font-family:var(--f-mono);font-size:var(--t-meta);line-height:1.8;color:var(--ink-soft)}
+.entries b{color:var(--ink);font-weight:600}
+.attr{font:var(--t-meta)/1.7 var(--f-mono);color:var(--ink-soft)}
+.attr a{color:var(--ink)}
+.ev{margin-top:var(--s-3);padding:var(--s-3);border:var(--hair);background:var(--paper);font:var(--t-favicon)/1.7 var(--f-mono);letter-spacing:.03em;color:var(--ink-faint)}
+
+.engines{padding:var(--s-6) 0;border-bottom:var(--hair-strong)}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4)}
+.layer{border:var(--hair);border-top:var(--hair-strong);padding:var(--s-4);background:var(--paper-2)}
+.layer h3{font:600 var(--t-row-title) var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.layer .n{font-size:24px}
+.layer ul{margin-top:var(--s-3)}
+.layer li{list-style:none;font:var(--t-meta)/1.7 var(--f-mono);color:var(--ink-soft)}
+.layer li b{color:var(--ink)}
+.honest{margin-top:var(--s-3);font:var(--t-favicon) var(--f-mono);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-faint)}
+
+.empty{display:none;padding:var(--s-7) 0;text-align:center;border-bottom:var(--hair-strong)}
+body.no-results .empty{display:block}
+.empty .big{font:600 clamp(20px,4vw,30px)/1.2 var(--f-display);letter-spacing:var(--track-wordmark);text-transform:uppercase}
+.empty p{margin-top:var(--s-2);color:var(--ink-soft);max-width:40rem;margin-inline:auto}
+.empty button{margin-top:var(--s-4);font:600 var(--t-meta) var(--f-mono);letter-spacing:var(--track-label);text-transform:uppercase;background:none;border:var(--hair-strong);color:var(--ink);padding:var(--s-2) var(--s-4);cursor:pointer}
+
+footer{padding:var(--s-5) 0 var(--s-8);color:var(--ink-faint);font:var(--t-meta)/1.7 var(--f-mono);letter-spacing:var(--track-label)}
+footer a{color:var(--ink-soft)}
+
+@media (max-width:640px){
+  .row{grid-template-columns:1fr auto}
+  .bar{display:none}
+  .layers{grid-template-columns:1fr}
+  .scale{gap:var(--s-5)}
+}
+
+/* parent integration: mobile overflow fix lives in the page style so it outranks the page rules */
+@media (max-width:640px){.note{display:inline-block;max-width:calc(100vw - 40px);white-space:normal;overflow-wrap:anywhere}}
+
+
+/* parent integration pass 3 */
+@media (max-width:640px){.note{display:inline-block;max-width:calc(100vw - 40px);white-space:normal;overflow-wrap:anywhere}}
+.note{max-width:min(100%,340px)}
+</style>
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
+</head>
+<body><h1 class="sr-only">RIG Agent Directory: 457 entries, provenance first</h1>
+
+<header class="wrap">
+  <div class="mark">RIG Agent Directory</div>
+  <p class="habitat">Every agent in this catalogue knows where it came from. Two ledgers, kept apart on purpose: what RIG authored, and what RIG adapted — with the evidence behind each claim below it.</p>
+  <!-- counts read verbatim from catalog/catalog.json "counts" -->
+  <div class="countline"><b class="bor">457</b> ENTRIES · <b>354</b> UNIQUE NAMES · <b class="bor">225</b> ORIGINAL · <b class="ba">232</b> ADAPTED · <b>40</b> ENGINES · <b>29</b> REPOS · <b>30</b> SKILLS (<b>25</b> UNIQUE NAMES)</div>
+  <div class="srcnote">SOURCE OF TRUTH: catalog/catalog.json (GENERATED, NEVER EDITED BY HAND) — CANDIDATE redesign-candidates/satori-v1</div>
+  <div class="split" role="img" aria-label="225 of 457 entries original, 232 adapted"><span class="seg-o"></span><span class="seg-a"></span></div>
+  <div class="splabels"><span><span class="mk orig"></span>ORIGINAL · 225 (rig-marketplace packs)</span><span>ADAPTED · 232 <span class="mk adapt"></span></span></div>
+</header>
+
+<div class="wrap scale">
+  <div class="cell"><span class="lab">the mark at poster scale</span><span class="bigmark">RAD</span></div>
+  <div class="cell"><span class="lab">a ledger row at reading size</span><span class="row16"><span class="mk orig"></span>rig-brand-designer&nbsp;&nbsp;<span class="mk adapt"></span>Brand Guardian</span></div>
+  <div class="cell"><span class="lab">the same marks on a 16px tile</span><span class="mark-tile fav16"><span class="mk orig" style="margin:0;width:6px;height:6px"></span></span> <span class="mark-tile fav16"><span class="mk adapt" style="margin:0;width:6px;height:6px"></span></span></div>
+</div>
+
+<div class="wrap">
+  <div class="filter">
+    <input id="q" type="search" placeholder="filter departments…" aria-label="Filter departments" autocomplete="off">
+    <span class="note">rig-directory stats → 21 groups</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+<h2 class="sec" id="l-original">Ledger 1 — <span class="live">original</span>, authored inside these packs (225)</h2>
+<div class="ledger" id="g-original">
+
+  <section class="grp" data-src="original" data-name="rig-content-pack blog writer brand voice case study newsletter editor">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk orig"></span>rig-content-pack</span><span class="n">25</span><span class="bar"><i style="width:20%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Sample entries (from catalog.json)</h4>
+      <ul class="entries"><li><b>rc-blog-writer</b> — long-form articles, de-slopped before publish</li><li><b>rc-brand-voice-steward</b> — guards voice consistency across lanes</li><li><b>rc-case-study-writer</b> — outcome-led client stories</li><li>… 22 more agents, 8 harnesses</li></ul>
+    </div></div>
+  </section>
+
+  <section class="grp" data-src="original" data-name="rig-design-pack accessibility brand color motion typography research ux">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk orig"></span>rig-design-pack</span><span class="n">25</span><span class="bar"><i style="width:20%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Sample entries (from catalog.json)</h4>
+      <ul class="entries"><li><b>rig-accessibility-auditor</b> — WCAG passes over built screens</li><li><b>rig-brand-designer</b> — identity systems, not logos alone</li><li><b>rig-color-specialist</b> — palettes that hold in light and dark</li><li>… 22 more agents, 2 skills</li></ul>
+    </div></div>
+  </section>
+
+  <section class="grp" data-src="original" data-name="rig-engineering-pack api backend build database devops rust python security">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk orig"></span>rig-engineering-pack</span><span class="n">25</span><span class="bar"><i style="width:20%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Sample entries (from catalog.json)</h4>
+      <ul class="entries"><li><b>rig-eng-api-designer</b> — interfaces that survive v2</li><li><b>rig-eng-backend-engineer</b> — services, queues, schemas</li><li><b>rig-eng-build-engineer</b> — toolchains and CI that stay green</li><li>… 22 more agents, 8 harnesses, 1 skill</li></ul>
+    </div></div>
+  </section>
+
+  <section class="grp" data-src="original" data-name="rig-gtm-pack sales marketing outbound pipeline launch board pack pricing churn">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk orig"></span>rig-gtm-pack</span><span class="n">28</span><span class="bar"><i style="width:22%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Sample entries (from catalog.json)</h4>
+      <ul class="entries"><li><b>abm-lead</b> — account-based campaigns end to end</li><li><b>ae-lead</b> — pipeline rescue and close plans</li><li><b>agent-demo-lead-engine</b> — demos that answer real objections</li><li>… 25 more agents, 10 harnesses, 2 skills</li></ul>
+    </div></div>
+  </section>
+
+  <section class="grp" data-src="original" data-name="rig-prime-fleet full agency composition operator supersedes">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk orig"></span>rig-prime-fleet</span><span class="n">122</span><span class="bar"><i style="width:97%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Sample entries (from catalog.json)</h4>
+      <ul class="entries"><li><b>agent-composition-operator</b> — composes agents from verified skills + goal harness + bound routing</li><li>Re-sealed union of the four component packs: abm-lead, ae-lead … plus 119 more</li></ul>
+      <p class="attr" style="margin-top:8px">Duplicate names across packs are why 457 entries carry 354 unique names — counted honestly, not padded.</p>
+    </div></div>
+  </section>
+
+  <div class="empty"><div class="big">No matching entries</div><p>Nothing in either ledger answers that filter yet. Try a department (sales, engineering, testing) or a pack name (rig-gtm-pack).</p><button onclick="clearQ()">clear filter</button></div>
+</div>
+
+<h2 class="sec" id="l-adapted">Ledger 2 — <span style="color:var(--gold)">adapted</span>, upstream credited per entry (232)</h2>
+<div class="ledger" id="g-adapted">
+
+  <section class="grp" data-src="adapted" data-name="specialized">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk adapt"></span>specialized</span><span class="n">53</span><span class="bar"><i style="width:100%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Attribution (rig_directory/data/attribution.json)</h4>
+      <p class="attr">Upstream <a href="https://github.com/msitarzewski/agency-agents">msitarzewski/agency-agents</a> · MIT · commit <code>1697f62</code>. These are not original work by the catalog owner.</p>
+      <div class="ev">HOW WE KNOW: byte-comparison of git blobs against upstream · measured 2026-10-19 · 161 of 260 blobs identical</div>
+    </div></div>
+  </section>
+
+  <section class="grp" data-src="adapted" data-name="marketing">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk adapt"></span>marketing</span><span class="n">36</span><span class="bar"><i style="width:68%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Sample entries (from catalog.json)</h4>
+      <ul class="entries"><li><b>AEO Foundations Architect</b> ← msitarzewski/agency-agents (MIT)</li><li><b>AI Citation Strategist</b> ← msitarzewski/agency-agents (MIT)</li><li><b>Agentic Search Optimizer</b> ← msitarzewski/agency-agents (MIT)</li></ul>
+    </div></div>
+  </section>
+
+  <section class="grp" data-src="adapted" data-name="engineering">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk adapt"></span>engineering</span><span class="n">33</span><span class="bar"><i style="width:62%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Sample entries (from catalog.json)</h4>
+      <ul class="entries"><li><b>AI Engineer</b> ← msitarzewski/agency-agents (MIT)</li><li><b>AI Data Remediation Engineer</b> ← msitarzewski/agency-agents (MIT)</li><li><b>Autonomous Optimization Architect</b> ← msitarzewski/agency-agents (MIT)</li></ul>
+    </div></div>
+  </section>
+
+  <section class="grp" data-src="adapted" data-name="game-development gis academic finance product project-management paid-media spatial-computing">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk adapt"></span>game-development · gis · academic · finance · product · project-management · paid-media · spatial-computing</span><span class="n">20·13·5·5·5·7·7·6</span><span class="bar"><i style="width:42%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Counted together here for space; separated by group when expanded in the shipped UI</h4>
+      <p class="attr">All rows carry <code>source.upstream_url</code>; license travels with every entry.</p>
+    </div></div>
+  </section>
+
+  <section class="grp" data-src="adapted" data-name="sales security design testing support">
+    <button class="row" aria-expanded="false"><span class="nm"><span class="mk adapt"></span>sales · security · design · testing · support</span><span class="n">9·10·9·8·6</span><span class="bar"><i style="width:26%"></i></span></button>
+    <div class="detail"><div class="panel"><h4>Sample entries (from catalog.json)</h4>
+      <ul class="entries"><li><b>Account Strategist</b> ← agency-agents · <b>Deal Strategist</b> ← agency-agents</li><li><b>Accessibility Auditor</b> ← agency-agents · <b>API Tester</b> ← agency-agents</li><li><b>Brand Guardian</b> ← agency-agents · <b>Inclusive Visuals Specialist</b> ← agency-agents</li></ul>
+    </div></div>
+  </section>
+</div>
+
+<section class="engines wrap" style="padding-left:0;padding-right:0">
+  <h2 class="sec" style="padding-top:0">Deviation engines — 40, layered by where the pressure comes from</h2>
+  <div class="layers">
+    <div class="layer"><h3>Cognitive</h3><span class="n">20</span>
+      <ul><li><b>GRAVITON</b> — Gravity Escape: escape the pull toward the polished median</li><li><b>ANCHOR</b> — Reality Anchor: every claim tied to evidence or named uncertainty</li></ul></div>
+    <div class="layer"><h3>Nature</h3><span class="n">10</span>
+      <ul><li><b>SWARM</b> — Pheromone Saturation: detect search collapsed to one path</li><li><b>ALBATROSS</b> — Lévy Flight: heavy-tail jumps escape local basins</li></ul></div>
+    <div class="layer"><h3>Physics</h3><span class="n">10</span>
+      <ul><li><b>TUNNEL</b> — Quantum Tunneling: penetrate an impassable barrier</li><li><b>PAULI</b> — Pauli Exclusion: no two artifacts occupy the same state</li></ul></div>
+  </div>
+  <p class="honest">Two of forty engines shown per layer — this panel never claims “all”, because it isn't showing all.</p>
+</section>
+
+<section id="in-use" class="ru-band"><p class="ru-head">Agent directory</p><p class="ru-lede">Each agent carries a job, a gate and a receipt.</p><div class="ru-grid"><figure class="ru-card ru-reveal"><img src="media/work-evidence.jpg" alt="Process map produced for a client" loading="lazy"><figcaption><b>The workflow we hand over</b>Every stage, owner and gate from inbound inquiry to signed, drawn for this engagement.</figcaption></figure><figure class="ru-card ru-reveal"><img src="media/held-drafts.jpg" alt="Held outreach drafts awaiting approval" loading="lazy"><figcaption><b>Drafts you approve before anything sends</b>Five named prospects, one angle each, nothing outward without your words.</figcaption></figure><figure class="ru-card ru-reveal"><video poster="media/poster-rig.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Looping product footage"><source src="media/lattice-loop.webm" type="video/webm"><source src="media/lattice-loop.mp4" type="video/mp4"></video><figcaption><b>Directory map</b>How agents connect: divisions, outputs and the gates between them.</figcaption></figure><figure class="ru-card ru-reveal ru-photo"><img src="media/poster-rig.jpg" alt="Directory still" loading="lazy"><figcaption><b>Single owner per concern</b>No agent edits its own judge &mdash; the rule the directory enforces.</figcaption></figure></div><div class="ru-stats"><span class="ru-chip" style="opacity:1">46% of automation pilots get scrapped before production &mdash; S&amp;P Global, 2025</span></div><style>
+.ru-band{background:#171410;color:#faf7f2;padding:clamp(38px,6vw,72px) clamp(18px,5vw,56px)}
+.ru-head{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#f69271;margin:0 0 .6rem;font-weight:700}
+.ru-lede{max-width:56ch;margin:0 0 2rem;color:#cfc3b0;font-size:clamp(1rem,1.05rem,1.15rem);line-height:1.6}
+.ru-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.ru-card{margin:0;position:relative;border:1px solid #5c5142;border-radius:14px;overflow:hidden;background:#2a241d}
+.ru-card video,.ru-card img{display:block;width:100%;height:230px;object-fit:cover}
+.ru-card figcaption{padding:11px 13px;font-size:.86rem;line-height:1.45;color:#cfc3b0}
+.ru-card figcaption b{display:block;color:#faf7f2;font-weight:650;margin-bottom:2px;font-size:.95rem}
+.ru-photo img{animation:ru-kb 26s ease-in-out infinite alternate;transform-origin:60% 40%}
+@keyframes ru-kb{from{transform:scale(1.02) translateY(0)}to{transform:scale(1.12) translateY(-2%)}}
+@keyframes ru-rise{from{opacity:.92;transform:translateY(18px)}to{opacity:1;transform:none}}
+.ru-reveal{opacity:.92}.ru-chip{opacity:1!important}.ru-in{animation:ru-rise .7s cubic-bezier(.2,.7,.3,1) forwards}
+.ru-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ru-chip{opacity:1;display:inline-block;padding:.4em .7em;border-radius:999px;border:1px solid #5c5142;color:#cfc3b0;font-size:.8rem}
+@media(prefers-reduced-motion:reduce){.ru-reveal{opacity:1}.ru-in{animation:none}.ru-photo img{animation:none}}
+@media(max-width:420px){.ru-card video,.ru-card img{height:190px}}
+</style><script>(function(){var n=document.querySelectorAll('.ru-reveal');
+if(!('IntersectionObserver'in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){n.forEach(function(e){e.classList.add('ru-in')});return}
+var o=new IntersectionObserver(function(r){r.forEach(function(x){if(x.isIntersecting){x.target.classList.add('ru-in');o.unobserve(x.target)}})},{rootMargin:'0px 0px -12% 0px'});
+n.forEach(function(e){o.observe(e)})})();</script></section>
+</main>
+
+<footer class="wrap">ONE SYSTEM, APPLIED TWICE — SEE rig-marketplace/redesign-candidates/satori-v1 · CANDIDATE STAGED ADDITIVELY, NOTHING HERE IS SHIPPED · EVERY COUNT FROM catalog/catalog.json, EVERY ATTRIBUTION FROM rig_directory/data/attribution.json</footer>
+
+<script>
+document.querySelectorAll('.grp .row').forEach(function(r){
+  r.addEventListener('click',function(){
+    var g=r.closest('.grp');
+    if(g.hasAttribute('data-open')){g.removeAttribute('data-open');r.setAttribute('aria-expanded','false')}
+    else{g.setAttribute('data-open','');r.setAttribute('aria-expanded','true')}
+  });
+});
+var q=document.getElementById('q');
+function clearQ(){q.value='';q.dispatchEvent(new Event('input'))}
+q.addEventListener('input',function(){
+  var v=q.value.trim().toLowerCase(), any=false;
+  document.querySelectorAll('.grp').forEach(function(g){
+    var hit=!v||g.getAttribute('data-name').indexOf(v)>-1||g.textContent.toLowerCase().indexOf(v)>-1;
+    g.style.display=hit?'':'none'; if(hit)any=true;
+  });
+  document.body.classList.toggle('no-results',!any);
+});
+</script>
+</body>
+</html>
