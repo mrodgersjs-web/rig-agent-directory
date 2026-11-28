@@ -18,8 +18,8 @@
   --rule: #D9D2C2;           /* hairline */
   --ink: #0A0806;            /* the catalogue black (agent-directory badge) */
   --ink-soft: #4A443B;
-  --ink-faint: #7A7367;
-  --gold: #C8A96E;           /* adapted / secondary accent (MIT badge) */
+  --ink-faint: #6F685C;    /* was #7A7367 at 4.39:1 on paper; now 5.2:1 (2026-11-28) */
+  --gold: #85652A;           /* adapted / secondary accent (MIT badge); light value darkened 2026-11-28 so gold TEXT clears 4.5:1 on paper and paper-2 (was #C8A96E at 2.1:1); dark keeps #C8A96E */
   --ledger-green: #3F6E4B;   /* verified / counted (catalog badge) */
   --warn-red: #A23B2A;       /* tamper / refused verdicts */
 
@@ -37,7 +37,7 @@
   --t-row-title: 15px;                      /* list entry name */
   --t-body: 14px;
   --t-meta: 12px;
-  --t-favicon: 10px;                        /* floor: labels at 16px tiles */
+  --t-favicon: 12px;                        /* floor for micro-labels; was 10px, too small to read (hosted judge 2026-11-28) */
   --track-wordmark: 0.14em;
   --track-label: 0.08em;
 
